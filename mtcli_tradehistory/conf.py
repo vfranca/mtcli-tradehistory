@@ -32,6 +32,6 @@ DIGITOS = int(
 SERVER_TZ_OFFSET = int(
     os.getenv(
         "SERVER_TZ_OFFSET",
-        config["DEFAULT"].getint("server_tz_offset", fallback=3),
+        config["DEFAULT"].getint("server_tz_offset", fallback=0),
     )
 )

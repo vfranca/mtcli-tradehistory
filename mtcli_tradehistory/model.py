@@ -8,9 +8,7 @@ from .conf import SERVER_TZ_OFFSET
 
 
 class TradeDeal:
-    """
-    Representa um negócio (deal) executado no MetaTrader 5.
-    """
+    """Representa um negócio (deal) executado no MetaTrader 5."""
 
     def __init__(
         self,
@@ -35,10 +33,10 @@ class TradeHistoryModel:
     """
     Acessa o histórico de negócios (deals) do MetaTrader 5.
 
-    Importante:
-    - O MT5 retorna timestamps no horário do SERVIDOR
-    - A API não informa o fuso automaticamente
-    - O fuso do servidor deve ser configurado em SERVER_TZ_OFFSET
+    IMPORTANTE:
+    - d.time está no horário do SERVIDOR
+    - o fuso do servidor é configurado via SERVER_TZ_OFFSET
+    - nenhuma conversão automática de SO é aplicada
     """
 
     def __init__(self):
@@ -54,13 +52,6 @@ class TradeHistoryModel:
         date: datetime,
         symbol: Optional[str] = None,
     ) -> List[TradeDeal]:
-        """
-        Retorna os negócios executados no pregão informado.
-
-        :param date: Data do pregão (horário local)
-        :param symbol: Código do ativo para filtro opcional
-        :return: Lista de TradeDeal
-        """
 
         start = datetime(date.year, date.month, date.day)
         end = start + timedelta(days=1)
@@ -79,11 +70,11 @@ class TradeHistoryModel:
                 "BUY" if d.type == mt5.DEAL_TYPE_BUY else "SELL"
             )
 
-            # Conversão correta:
-            # timestamp do servidor → fuso configurado → horário local
-            deal_time = (
-                datetime.fromtimestamp(d.time, tz=self.server_tz)
-                .astimezone()
+            # ✅ AGORA FUNCIONA:
+            # o horário exibido respeita SERVER_TZ_OFFSET
+            deal_time = datetime.fromtimestamp(
+                d.time,
+                tz=self.server_tz,
             )
 
             result.append(
